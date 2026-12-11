@@ -1,4 +1,4 @@
-import { Mail, Newspaper, Scale } from 'lucide-react';
+import { IdCard, Mail, Newspaper, Scale } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +22,12 @@ const modules = [
     description: 'Registro de cartas con código correlativo, remitente, destinatario y asunto.',
     icon: Mail,
   },
+  {
+    to: '/fichas',
+    title: 'Ficha asociado',
+    description: 'Generación e impresión de la ficha del asociado desde el directorio de empresas.',
+    icon: IdCard,
+  },
 ] as const;
 
 /** Página principal: grid de módulos. */
@@ -31,11 +37,12 @@ export default function HomePage() {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Seleccione un módulo</h1>
         <p className="text-sm text-muted-foreground">
-          Gestione el boletín editorial desde una de las tres secciones disponibles.
+          Gestione el boletín editorial y las fichas de asociado desde las cuatro secciones
+          disponibles.
         </p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {modules.map(({ to, title, description, icon: Icon }) => (
           <Link key={to} to={to} className="group focus-visible:outline-none">
             <Card className="h-full transition-colors group-hover:border-primary/40 group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring">

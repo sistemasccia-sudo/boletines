@@ -15,6 +15,7 @@ Módulos del sistema (todos requieren login):
 1. **Bol. Noticias** (pestañas: Noticias, Artículos, Portadas, Tipo de cambio, Cambiar orden de noticias, Obituarios, Fuentes de información)
 2. **Bol. Legal**
 3. **Cartas**
+4. **Ficha asociado** (select de razón social del directorio de empresas, RUC de 11 dígitos y representante legal; genera la ficha imprimible en una sola página A4)
 
 La página principal, tras iniciar sesión, muestra un **grid de tarjetas** para elegir el módulo.
 
@@ -63,7 +64,8 @@ No agregar librerías fuera de esta lista sin justificarlo en el PR/commit.
     │   │   ├── noticias/ articulos/ portadas/ tipo-cambio/
     │   │   ├── orden-noticias/ obituarios/ fuentes/
     │   │   ├── legal/
-    │   │   └── cartas/
+    │   │   ├── cartas/
+    │   │   └── fichas/
     │   └── routes/
     └── .env.example
 ```
@@ -181,10 +183,16 @@ Los data tables deben cargar rápido:
 - **El data table debe tener un filtro de búsqueda por cada columna** (código, remitente, destinatario, asunto).
 - **BD:** el código se guarda partido (`codigo` int + `anio` year) y se sirve compuesto (con ceros a la izquierda: `001-2026`); `idusuario` se toma del JWT (`sub`) y `fecha` su DEFAULT. El filtro `codigo` con forma `NNN-AAAA` hace coincidencia exacta. El listado y el detalle incluyen **`usuario`** = `nombres` + `apellidos` del registrante (`LEFT JOIN` con `usuarios`), y se muestra como columna en la tabla.
 
+### Ficha asociado
+
+- Select de razón social desde el directorio externo (Supabase `vista_directorio`; vars `SUPABASE_URL` y `SUPABASE_API_KEY` en `.env`). Elegir empresa auto-rellena el campo RUC (queda editable).
+- **RUC obligatorio, exactamente 11 dígitos** (validado en frontend y backend). `GET /fichas/empresas/{ruc}` devuelve los datos de la ficha: razón social SUNAT vía apis.net.pe (`APIS_NET_TOKEN`, con respaldo al nombre del directorio), dirección, teléfono, página web, fecha de ingreso, sector y comités/subcomités resueltos en el backend. 404 si el RUC no está en el directorio.
+- **No guarda nada en la BD local** (sin tabla ni migración): la ficha se genera en el frontend a partir de `docs/impresion.php` y se imprime en una sola página A4 (botón Imprimir o Ctrl+P).
+
 ## 9. UI / UX
 
 - Idioma de la interfaz: **español**. Código, variables y commits en inglés.
-- Página principal: grid responsivo de 3 tarjetas (Bol. Noticias, Bol. Legal, Cartas) con ícono y descripción breve.
+- Página principal: grid responsivo de 4 tarjetas (Bol. Noticias, Bol. Legal, Cartas, Ficha asociado) con ícono y descripción breve.
 - Bol. Noticias: navegación por **pestañas** (rutas anidadas para que cada pestaña tenga URL propia).
 - CRUD estándar en cada sección: tabla con paginación/orden/filtros, botón "Nuevo", crear/editar en modal o página, confirmación antes de eliminar, toasts de éxito/error, estados de carga (skeletons) y estados vacíos.
 - Componente `DataTable` **genérico y reutilizable** (server-side) y `RichTextEditor` reutilizable. No duplicar código entre módulos.

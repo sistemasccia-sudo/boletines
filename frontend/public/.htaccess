@@ -1,0 +1,9 @@
+# SPA (React Router) en Apache/cPanel: si la ruta no corresponde a un archivo
+# o carpeta real, se sirve index.html y React resuelve la ruta en el cliente.
+# Sin esto, recargar en /login, /cartas, etc. devuelve 404.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule . index.html [L]
+</IfModule>

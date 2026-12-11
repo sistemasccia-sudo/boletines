@@ -105,3 +105,119 @@
   color: hsl(var(--muted-foreground));
   pointer-events: none;
 }
+
+/* Impresión (ficha de asociado): solo el contenido, sin la cabecera. */
+@media print {
+  header {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    margin: 30mm 7mm 7mm 20mm;
+  }
+
+   /* Los avisos flotantes (sonner) nunca deben salir en la impresión/PDF. */
+  [data-sonner-toaster],
+  [data-sonner-toast] {
+    display: none !important;
+  }
+
+  /* `min-h-screen` (100vh) del layout no debe empujar la ficha a otra página. */
+  #root,
+  #root > * {
+    min-height: 0 !important;
+  }
+
+  /* El contenedor del módulo no suma relleno ni aire: la ficha empieza
+     exactamente donde indica el margen de página. */
+  .ficha-page,
+  .ficha-page > * {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Cero de aire también en los wrappers internos (space-y). */
+  .ficha-print-outer,
+  .ficha-print {
+    margin-top: 0;
+  }
+
+  /* Ficha a página completa: 120px de separación superior (igual que el
+     ejemplo: 20px del contenedor + 100px de la tabla). El alto del bloque
+     queda en 268mm, por debajo del área imprimible mínima (~277mm con
+     márgenes de 10mm del diálogo), para que nunca desborde la página. */
+  .ficha-print {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 250mm;
+    margin-top: 0;
+    padding: 120px 0 34px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ficha-print table {
+    /* La tabla crece para rellenar el alto restante; no se le fija un
+       100% para que el pie (fuera del flujo) nunca la desborde. */
+    flex: 1 1 auto;
+    /* Tamaño de letra de la ficha legacy: 14px / interlínea 1.4286. */
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+   .ficha-print th, .ficha-print td { padding: 4px 8px; }
+
+   .ficha-print input, .ficha-print select, .ficha-print textarea { display: block; }
+
+  /* Las celdas conservan el `padding: 8px` de `.table` del legacy; solo las
+     áreas de texto bajan a la altura indicada por su atributo `rows`. */
+  .ficha-print textarea {
+    height: auto;
+  }
+
+  .ficha-print tr {
+    break-inside: avoid;
+  }
+
+  /* El pie sale del flujo: se ancla al fondo del bloque y por definición
+     nunca puede ser el elemento que desborde a la siguiente página. */
+  .ficha-pie {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin-top: 0;
+  }
+}
+
+/* La ficha conserva los fondos claros de las secciones al imprimir. */
+.ficha-print {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Banda de sección de la ficha: equivalente a `class="h4"` del legacy
+   (18px, interlínea 1.1, negrita y en mayúsculas). */
+.ficha-seccion {
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+/* Pie de página de la ficha: nunca se divide ni se superpone. */
+.ficha-pie {
+  break-inside: avoid;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+@page {
+  size: A4 portrait;
+  /* Igual que docs/impresion.php: 7mm arriba/derecha/abajo, 20mm a la izquierda. */
+  margin: 0;
+}

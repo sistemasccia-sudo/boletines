@@ -614,6 +614,35 @@ check('eliminar carta', $status === 200);
 [$status] = api('GET', '/cartas/' . $ct['id']);
 check('404 tras eliminar la carta', $status === 404);
 
+echo "== Ficha asociado ==\n";
+[$status, $femp] = api('GET', '/fichas/empresas');
+$empresas = $femp['data'] ?? [];
+check(
+    'listado de razones sociales',
+    $status === 200 && count($empresas) > 0 && isset($empresas[0]['ruc'], $empresas[0]['razon_social']),
+    ['total' => count($empresas)]
+);
+
+// Los datos se prueban con el primer RUC real del directorio.
+$rucPrueba = (string) ($empresas[0]['ruc'] ?? '');
+if ($rucPrueba !== '') {
+    [$status, $fdat] = api('GET', '/fichas/empresas/' . $rucPrueba);
+    $fd = $fdat['data'] ?? [];
+    check(
+        'datos de la ficha por RUC',
+        $status === 200
+            && ($fd['ruc'] ?? '') === $rucPrueba
+            && isset($fd['razon_social'], $fd['direccion'], $fd['comite1'], $fd['subcomite4']),
+        $fd
+    );
+}
+
+[$status, $err] = api('GET', '/fichas/empresas/123');
+check('422 RUC sin 11 dígitos', $status === 422, $err);
+
+[$status, $err] = api('GET', '/fichas/empresas/00000000000');
+check('404 RUC inexistente en el directorio', $status === 404, $err);
+
 echo "== Borrados (con bloqueo por uso) ==\n";
 [$status] = api('DELETE', '/fuentes/' . $fuente2['id']);
 check('eliminar fuente sin uso', $status === 200);

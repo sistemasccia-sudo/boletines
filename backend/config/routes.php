@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\ArticuloController;
 use App\Controllers\AuthController;
 use App\Controllers\CartasController;
+use App\Controllers\FichaController;
 use App\Controllers\FuenteController;
 use App\Controllers\LegalController;
 use App\Controllers\NoticiaController;
@@ -84,6 +85,10 @@ return [
     ['GET', '/api/v1/cartas/{id}', [CartasController::class, 'show'], $auth],
     ['PUT', '/api/v1/cartas/{id}', [CartasController::class, 'update'], $auth],
     ['DELETE', '/api/v1/cartas/{id}', [CartasController::class, 'destroy'], $auth],
+
+    // Ficha de asociado (el estático /empresas va antes del paramétrico /empresas/{ruc})
+    ['GET', '/api/v1/fichas/empresas', [FichaController::class, 'empresas'], $auth],
+    ['GET', '/api/v1/fichas/empresas/{ruc}', [FichaController::class, 'datos'], $auth],
 
     // Actualización vía PATCH (alias de PUT; el frontend usa PATCH).
     ['PATCH', '/api/v1/fuentes/{id}', [FuenteController::class, 'update'], $auth],

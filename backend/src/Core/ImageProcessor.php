@@ -52,12 +52,7 @@ final class ImageProcessor
             throw new HttpException(422, sprintf('La imagen supera el tamaño máximo de %d MB.', $maxUploadMb));
         }
 
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        if ($finfo === false) {
-            throw new HttpException(500, 'No se pudo verificar el archivo subido.');
-        }
-        $mime = (string) finfo_file($finfo, $tmp);
-        finfo_close($finfo);
+        $mime = self::detectMime($tmp);
 
         if (!isset(self::ALLOWED_MIME[$mime])) {
             throw new HttpException(422, 'Formato no válido. Use JPG, PNG o WebP.');
@@ -200,6 +195,43 @@ final class ImageProcessor
         if (!function_exists('imagewebp') || !function_exists('imagecreatefromwebp')) {
             throw new HttpException(500, 'El servidor no tiene soporte WebP (extensión GD requerida).');
         }
+    }
+
+    /**
+     * Detecta el MIME real del archivo a partir de sus bytes (nunca el
+     * Content-Type que envía el cliente).
+     *
+     * Usa la extensión `fileinfo` cuando está disponible. Si el servidor no la
+     * tiene habilitada, cae a `getimagesize()` para que la subida siga funcionando
+     * en lugar de fallar con un 500 genérico, y deja constancia en el log.
+     */
+    private static function detectMime(string $tmp): string
+    {
+        if (function_exists('finfo_open') && defined('FILEINFO_MIME_TYPE')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo === false) {
+                throw new HttpException(500, 'El servidor no pudo iniciar la verificación del archivo (extensión fileinfo).');
+            }
+
+            $mime = (string) finfo_file($finfo, $tmp);
+            finfo_close($finfo);
+
+            if ($mime !== '') {
+                return $mime;
+            }
+        } else {
+            // Aviso en el log: sin fileinfo la detección queda en manos de getimagesize().
+            Logger::error(
+                'image-processor',
+                new \RuntimeException('Extensión PHP "fileinfo" no disponible; el MIME se detecta con getimagesize().')
+            );
+        }
+
+        // Fallback: MIME desde los bytes reales del archivo (getimagesize no
+        // lee el Content-Type del cliente, así que la validación sigue siendo fiable).
+        $info = @getimagesize($tmp);
+
+        return is_array($info) && isset($info['mime']) ? (string) $info['mime'] : '';
     }
 
     private static function uploadErrorMessage(int $error): string

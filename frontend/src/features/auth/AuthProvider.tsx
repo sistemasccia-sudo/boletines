@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: meQuery.data !== undefined,
       isLoading: hasToken && meQuery.isLoading,
       login: async (usuario: string, password: string): Promise<User> => {
-        const { data } = await api.post<{ token: string; user: User }>('https://gestionccia.camara-arequipa.org.pe/backend//auth/login', {
+        const { data } = await api.post<{ token: string; user: User }>('/auth/login', {
           usuario,
           password,
         });

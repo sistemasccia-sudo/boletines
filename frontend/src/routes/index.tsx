@@ -12,6 +12,7 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const NoticiasModulePage = lazy(() => import('@/routes/modules/NoticiasModulePage'));
 const LegalModulePage = lazy(() => import('@/routes/modules/LegalModulePage'));
 const CartasModulePage = lazy(() => import('@/routes/modules/CartasModulePage'));
+const FichaModulePage = lazy(() => import('@/routes/modules/FichaModulePage'));
 const ComponentesDemoPage = lazy(() => import('@/pages/ComponentesDemoPage'));
 
 // Pestañas del módulo Bol. Noticias (rutas anidadas, cada una con URL propia).
@@ -44,6 +45,7 @@ export function AppRoutes() {
             </Route>
             <Route path="/legal" element={<LegalModulePage />} />
             <Route path="/cartas" element={<CartasModulePage />} />
+            <Route path="/fichas" element={<FichaModulePage />} />
             <Route path="/demo" element={<ComponentesDemoPage />} />
           </Route>
         </Route>

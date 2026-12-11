@@ -62,11 +62,14 @@ Prefijo `/api/v1`; todos, salvo `POST /auth/login`, requieren `Authorization: Be
 | DELETE | `/{recurso}/{id}` | eliminación (borra también sus imágenes) |
 | POST | `/uploads` | subida de imagen, `multipart/form-data` con `archivo` y `contexto` |
 | GET | `/cartas/siguiente-codigo` | código correlativo `NNN-AAAA` del año actual |
+| GET | `/fichas/empresas` | razones sociales del directorio (select de la ficha) |
+| GET | `/fichas/empresas/{ruc}` | datos de la ficha por RUC (11 dígitos; 404 si no está en el directorio) |
 
 - Recursos: `fuentes`, `noticias`, `articulos`, `portadas`, `tipo-cambio`, `obituarios`, `legal`, `cartas`.
 - Filtros disponibles según recurso: `titulo`, `norma_legal`, `nombre`, `descripcion`, `fuente`, `tipo`, `fecha_desde`/`fecha_hasta`, `codigo`, `remitente`, `destinatario`, `asunto`, etc.
 - **Cartas:** el código se guarda partido (`codigo` + `anio`) y se sirve compuesto (`571-2026`, con ceros a la izquierda); un código por año (migración 003) y, si se repite, 422 con el siguiente disponible sugerido. La tabla incluye la columna **`usuario`** con quien registró la carta (`JOIN` con `usuarios`).
 - **Bol. Legal:** mapea `titular` → título y `bajada` → norma legal; el listado no trae `cuerpo` (rendimiento), solo el detalle.
+- **Ficha asociado:** no guarda nada en la BD local. El backend consulta el directorio en Supabase (`vista_directorio`, vars `SUPABASE_URL`/`SUPABASE_API_KEY`) y la razón social SUNAT vía apis.net.pe (`APIS_NET_TOKEN`, con respaldo al nombre del directorio), y resuelve los diccionarios de comités/subcomités. El frontend genera la ficha imprimible en una sola página A4.
 - **Imágenes:** `POST /uploads` valida el MIME real, convierte a WebP, redimensiona y genera la miniatura; devuelve `{ path, thumb_path, url, thumb_url }` y `contexto` ∈ `editor | noticias | articulos | portadas`. En la BD solo se guarda la ruta relativa (`uploads/…webp`); la miniatura se deriva por nombre (`{base}_thumb.webp`), sin columnas extra.
 - `PATCH` es alias de `PUT` (el frontend lo usa para actualizaciones parciales).
 - **Cambiar orden:** `GET /noticias/orden` lista las noticias del día (America/Lima) y `POST /noticias/orden/intercambiar` con `{ "ids": [a, b] }` troca su posición en una transacción (requiere la migración 001). Ambos aceptan `?tipo=1..4`; la UI filtra por tipo con valor por defecto `1` (local).
@@ -98,7 +101,7 @@ npm run dev          # http://localhost:5173
 
 En desarrollo, Vite hace proxy de `/api` a `http://localhost:8000` (no hace falta configurar CORS). En producción, `VITE_API_BASE_URL` debe apuntar a la URL real de la API.
 
-Tras el login, la página principal muestra el grid de módulos. **Bol. Noticias** tiene pestañas anidadas, cada una con su URL propia: `/noticias/noticias`, `/noticias/articulos`, `/noticias/portadas`, `/noticias/tipo-cambio`, `/noticias/orden`, `/noticias/obituarios` y `/noticias/fuentes`.
+Tras el login, la página principal muestra el grid de módulos. **Bol. Noticias** tiene pestañas anidadas, cada una con su URL propia: `/noticias/noticias`, `/noticias/articulos`, `/noticias/portadas`, `/noticias/tipo-cambio`, `/noticias/orden`, `/noticias/obituarios` y `/noticias/fuentes`. La ruta `/fichas` abre el módulo **Ficha asociado** (formulario + ficha imprimible en una sola página).
 
 ```bash
 npm run build        # genera dist/ (subir al servidor web del frontend)
@@ -126,7 +129,7 @@ Ejemplo con el subdominio `gestionccia.camara-arequipa.org.pe`:
 
 1. Subir la carpeta `backend/` completa (incluye `vendor/`, pero **sin** el `.env` local) a, p. ej., `public_html/gestionccia.camara-arequipa.org.pe/backend/`.
 2. En **cPanel → Subdominios**, poner el *Document Root* del subdominio en la carpeta `backend/public` (no en la carpeta que la contiene). Sin esto, `/api/v1/...` responde 404.
-3. Crear `backend/.env` en el servidor con las credenciales reales de MySQL (`DB_HOST` normalmente `localhost`), un `JWT_SECRET` nuevo y `CORS_ORIGIN` (p. ej. `http://localhost:5173` mientras se pruebe desde el frontend local).
+3. Crear `backend/.env` en el servidor con las credenciales reales de MySQL (`DB_HOST` normalmente `localhost`), un `JWT_SECRET` nuevo, `CORS_ORIGIN` (p. ej. `http://localhost:5173` mientras se pruebe desde el frontend local) y las variables del módulo Ficha asociado (`SUPABASE_URL`, `SUPABASE_API_KEY`, `APIS_NET_TOKEN`; están en `.env.example`).
 4. Seleccionar PHP 8.1+ con la extensión `pdo_mysql` (cPanel → Select PHP Version) y dar permisos de escritura a `storage/` y `public/uploads/`.
 5. Activar AutoSSL en el subdominio.
 
